@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BackToHome from '../components/BackToHome.astro';
+import Callout from '../components/Callout.astro';
+import StatusBanner from '../components/StatusBanner.astro';
+import Checklist from '../components/Checklist.astro';
+import StepList from '../components/StepList.astro';
+import ProcedureTable from '../components/ProcedureTable.astro';
+import DeviceCard from '../components/DeviceCard.astro';
+import ComponentNav from '../components/ComponentNav.astro';
+import VideoCard from '../components/VideoCard.astro';
+
+const sampleComponents = [
+  { id: 'comp-primary', name: 'Primary Unit (Sample)', role: 'Main system demonstration' },
+  { id: 'comp-aux', name: 'Auxiliary Unit (Sample)', role: 'Support module demonstration' },
+];
+
+const sampleChecklist = [
+  'Sample pre-start item 1 (placeholder text for layout verification)',
+  'Sample pre-start item 2 (verifies >= 44px touch target and wrapping at 360px width)',
+  'Sample pre-start item 3 ([TODO: confirm from manual])',
+];
+
+const sampleSteps = [
+  'Sample step 1: Demonstrates ordered procedure styling with blue step number.',
+  'Sample step 2: Demonstrates multi-line wrapping and contrast at 16px+ body size.',
+  'Sample step 3: Demonstrates print-safe border and number badge.',
+];
+
+const sampleRows = [
+  {
+    situation: 'Sample condition A (placeholder)',
+    action: 'Sample response A: Demonstrates stacked mobile layout at 360px and table layout on desktop.',
+  },
+  {
+    situation: 'Sample condition B (placeholder)',
+    action: 'Sample response B: [TODO: confirm from manual]',
+  },
+];
+---
+
+<BaseLayout
+  title="Design System & Component Sample"
+  description="Component sample page demonstrating design tokens and reusable components."
+>
+  <div class="sample-topbar no-print">
+    <BackToHome />
+  </div>
+
+  <h1>Design System &amp; Base Components Sample</h1>
+  <p>
+    This page demonstrates the Biomedical Design Studio palette, typography, layout, and reusable
+    components using neutral placeholder text only.
+  </p>
+
+  <h2>1. StatusBanner</h2>
+  <StatusBanner status="draft" todoCount={3} />
+  <StatusBanner status="reviewed" todoCount={0} />
+
+  <h2>2. ComponentNav</h2>
+  <ComponentNav items={sampleComponents} />
+
+  <h2>3. Callout Variants</h2>
+  <Callout variant="danger" heading="Never do (Sample)">
+    <ul>
+      <li>Sample prohibition 1 — red is reserved strictly for stop, danger, and never-do items.</li>
+      <li>Sample prohibition 2 — includes DANGER text label, octagon icon, and double border in print.</li>
+    </ul>
+  </Callout>
+
+  <Callout variant="required" heading="Required action (Sample)">
+    <p>
+      Sample required notice — uses blue (<code>#0B4FA8</code>), REQUIRED text label, and check icon.
+    </p>
+  </Callout>
+
+  <Callout variant="note" heading="Note (Sample)">
+    <p>
+      Sample informational note — uses black outline (<code>#111111</code>), NOTE text label, and info icon.
+    </p>
+  </Callout>
+
+  <h2 id="comp-primary">4. Checklist (Zero-JS Native Controls)</h2>
+  <Checklist
+    legend="Sample pre-start checklist"
+    items={sampleChecklist}
+    idPrefix="sample-check"
+  />
+
+  <h2 id="comp-aux">5. StepList</h2>
+  <StepList steps={sampleSteps} ariaLabel="Sample ordered steps" />
+
+  <h2>6. ProcedureTable</h2>
+  <ProcedureTable
+    caption="Sample troubleshooting table (if something goes wrong)"
+    rows={sampleRows}
+    id="sample-table-caption"
+  />
+
+  <h2>7. DeviceCard</h2>
+  <div class="sample-card-grid">
+    <DeviceCard
+      title="Sample Device A"
+      slug="laser-cutter"
+      status="draft"
+      todoCount={4}
+      components={[
+        { name: 'Primary module', role: 'Sample role' },
+        { name: 'Secondary module', role: 'Sample role' },
+      ]}
+    />
+    <DeviceCard
+      title="Sample Device B"
+      slug="3d-printer"
+      status="reviewed"
+      todoCount={0}
+    />
+  </div>
+
+  <h2>8. VideoCard (Tap-to-Load Demo)</h2>
+  <VideoCard
+    youtubeId="SAMPLE_DEMO_ID"
+    title="Sample Equipment Walkthrough (UI Demo Only)"
+    whyItHelps="Demonstrates the local pre-tap card, click-to-load youtube-nocookie.com embed, and fallback YouTube link without making external requests on load."
+    component="Sample Component"
+    reviewedBy="Sample Reviewer"
+  />
+  <Callout variant="note" heading="Training notice">
+    <p>
+      Videos supplement the SOP and do not replace hands-on training and authorization. If a video
+      disagrees with the SOP, follow the SOP.
+    </p>
+  </Callout>
+</BaseLayout>
+
+<style>
+  .sample-topbar {
+    margin-block-end: var(--space-4);
+  }
+
+  .sample-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-4);
+  }
+</style>

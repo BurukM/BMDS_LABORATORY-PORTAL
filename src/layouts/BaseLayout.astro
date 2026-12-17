@@ -1,0 +1,69 @@
+---
+import { SITE_CONFIG } from '../config/site';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/print.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  title,
+  description = `${SITE_CONFIG.labName} equipment operating manuals and SOPs.`,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="text-scale" content="scale" />
+    <meta name="description" content={description} />
+    <title>{title} | {SITE_CONFIG.labName}</title>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a href="/" class="site-brand">
+          <span class="site-brand__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+            </svg>
+          </span>
+          <span class="site-brand__text">
+            <span class="site-brand__name">{SITE_CONFIG.labName}</span>
+            <span class="site-brand__sub">Equipment Documentation &amp; SOPs</span>
+          </span>
+        </a>
+        <nav aria-label="Primary" class="site-nav">
+          <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>All Equipment</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container site-main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div>
+          <p><strong>{SITE_CONFIG.labName}</strong> — Laboratory Equipment SOP Portal</p>
+        </div>
+        <div>
+          <p>Supervisor: {SITE_CONFIG.supervisor} · Emergency: {SITE_CONFIG.emergencyContact}</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

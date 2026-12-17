@@ -1,0 +1,78 @@
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  * {
+    color: #000000 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+
+  .no-print,
+  .skip-link,
+  .site-header,
+  .site-footer {
+    display: none !important;
+  }
+
+  .container {
+    max-inline-size: 100%;
+    padding-inline: 0;
+  }
+
+  .site-main {
+    padding-block: 0;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  /* Ensure semantic callout distinctions survive in B&W print */
+  .callout {
+    border-color: #000000 !important;
+    break-inside: avoid;
+  }
+
+  .callout--danger {
+    border-width: 3pt !important;
+    border-style: double !important;
+  }
+
+  .callout--required {
+    border-width: 2pt !important;
+    border-style: solid !important;
+  }
+
+  .callout--note {
+    border-width: 1.5pt !important;
+    border-style: dashed !important;
+  }
+
+  .callout__badge,
+  .status-banner__badge,
+  .step-list__num {
+    border: 1.5pt solid #000000 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+
+  .step-list__item,
+  .checklist__item,
+  .device-card,
+  tr {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

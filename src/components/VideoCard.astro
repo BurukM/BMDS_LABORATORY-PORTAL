@@ -1,0 +1,180 @@
+---
+interface Props {
+  youtubeId: string;
+  title: string;
+  whyItHelps: string;
+  component: string;
+  reviewedBy: string;
+}
+
+const { youtubeId, title, whyItHelps, component, reviewedBy } = Astro.props;
+const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId)}`;
+const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?rel=0`;
+---
+
+<article class="video-card" data-video-card>
+  <div class="video-card__meta">
+    <span class="video-card__badge">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="16" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12.01" y2="8" />
+      </svg>
+      <span>NOTE: {component}</span>
+    </span>
+    <span class="video-card__reviewer">Reviewed by: {reviewedBy}</span>
+  </div>
+
+  <h3 class="video-card__title">{title}</h3>
+  <p class="video-card__why">
+    <strong>Why it helps:</strong> {whyItHelps}
+  </p>
+
+  <div class="video-card__stage" data-video-stage data-embed-url={embedUrl} data-video-title={title}>
+    <div class="video-card__poster">
+      <div class="video-card__poster-icon" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" />
+        </svg>
+      </div>
+      <p class="video-card__poster-caption">
+        External video player is not loaded until you tap below (uses <code>youtube-nocookie.com</code>, no autoplay).
+      </p>
+      <button type="button" class="btn video-card__load-btn" data-video-load>
+        Load video: {title}
+      </button>
+    </div>
+  </div>
+
+  <p class="video-card__fallback">
+    <a href={watchUrl} rel="noopener noreferrer" class="video-card__link">
+      Open on YouTube: {title}
+    </a>
+  </p>
+</article>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest('[data-video-load]');
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    const stage = button.closest('[data-video-stage]');
+    if (!(stage instanceof HTMLElement)) return;
+
+    const embedUrl = stage.dataset.embedUrl;
+    const videoTitle = stage.dataset.videoTitle || 'Equipment instructional video';
+    if (!embedUrl) return;
+
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.title = videoTitle;
+    iframe.className = 'video-card__iframe';
+    iframe.setAttribute('allow', 'encrypted-media; picture-in-picture');
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('tabindex', '-1');
+
+    stage.replaceChildren(iframe);
+    iframe.focus();
+  });
+</script>
+
+<style>
+  .video-card {
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    background-color: var(--white);
+    margin-block: var(--space-4);
+    box-shadow: var(--shadow-card);
+  }
+
+  .video-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+  }
+
+  .video-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.15rem 0.5rem;
+    border: var(--border-medium) solid var(--black);
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+  }
+
+  .video-card__reviewer {
+    font-weight: 600;
+  }
+
+  .video-card__title {
+    margin-block: var(--space-2);
+    font-size: var(--text-xl);
+  }
+
+  .video-card__why {
+    margin-block-end: var(--space-3);
+  }
+
+  .video-card__stage {
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--gray-surface);
+    overflow: hidden;
+  }
+
+  .video-card__poster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .video-card__poster-icon {
+    color: var(--blue);
+  }
+
+  .video-card__poster-caption {
+    margin: 0;
+    max-inline-size: 46ch;
+  }
+
+  .video-card__load-btn {
+    max-inline-size: 100%;
+    text-align: center;
+  }
+
+  .video-card__stage :global(.video-card__iframe) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  .video-card__fallback {
+    margin-block: var(--space-2) 0;
+  }
+
+  .video-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-min);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  @media print {
+    .video-card__stage {
+      display: none !important;
+    }
+  }
+</style>

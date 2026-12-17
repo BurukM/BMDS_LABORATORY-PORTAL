@@ -1,0 +1,90 @@
+---
+import { SITE_CONFIG } from '../config/site';
+import BackToHome from '../components/BackToHome.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/print.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  sopHref?: string;
+  sopLabel?: string;
+}
+
+const {
+  title,
+  description = `${SITE_CONFIG.labName} printable equipment quick reference.`,
+  sopHref,
+  sopLabel,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="text-scale" content="scale" />
+    <meta name="description" content={description} />
+    <title>{title} | {SITE_CONFIG.labName}</title>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <header class="print-toolbar no-print">
+      <div class="container print-toolbar__inner">
+        <div class="print-toolbar__nav">
+          <BackToHome />
+          {sopHref && sopLabel && (
+            <a href={sopHref} class="btn btn--secondary">{sopLabel}</a>
+          )}
+        </div>
+        <p class="print-toolbar__hint">
+          A4 black-and-white print ready — use your browser Print menu (Ctrl+P / Cmd+P).
+        </p>
+      </div>
+    </header>
+
+    <main id="main-content" class="container print-main" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  .print-toolbar {
+    border-block-end: var(--border-thin) solid var(--gray-border);
+    background-color: var(--gray-surface);
+    padding-block: var(--space-3);
+  }
+
+  .print-toolbar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .print-toolbar__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .print-toolbar__hint {
+    margin: 0;
+  }
+
+  .print-main {
+    padding-block: var(--space-5) var(--space-6);
+  }
+
+  @media print {
+    .print-main {
+      padding-block: 0;
+    }
+  }
+</style>

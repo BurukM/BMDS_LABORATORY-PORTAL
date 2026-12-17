@@ -1,0 +1,138 @@
+---
+export interface ProcedureRow {
+  situation: string;
+  action: string;
+}
+
+interface Props {
+  caption: string;
+  rows: ProcedureRow[];
+  headers?: [string, string];
+  id?: string;
+}
+
+const {
+  caption,
+  rows,
+  headers = ['Situation', 'Required action'],
+  id = 'procedure-table-caption',
+} = Astro.props;
+---
+
+<div
+  class="table-wrapper"
+  tabindex="0"
+  role="region"
+  aria-labelledby={id}
+  style={`--col-1-label: "${headers[0]}"; --col-2-label: "${headers[1]}";`}
+>
+  <table class="proc-table">
+    <caption id={id} class="proc-table__caption">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{headers[0]}</th>
+        <th scope="col">{headers[1]}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.situation}</th>
+          <td>{row.action}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table-wrapper {
+    container-type: inline-size;
+    inline-size: 100%;
+    overflow-x: auto;
+    margin-block: var(--space-4);
+  }
+
+  .proc-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    background-color: var(--white);
+    color: var(--black);
+  }
+
+  .proc-table__caption {
+    text-align: start;
+    font-weight: 800;
+    margin-block-end: var(--space-2);
+    color: var(--black);
+  }
+
+  .proc-table th,
+  .proc-table td {
+    border: var(--border-thin) solid var(--gray-border-strong);
+    padding: var(--space-3);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .proc-table thead th {
+    background-color: var(--gray-surface);
+    border-block-end: var(--border-medium) solid var(--black);
+    font-weight: 800;
+  }
+
+  .proc-table tbody th {
+    font-weight: 700;
+  }
+
+  @container (width < 34rem) {
+    .proc-table,
+    .proc-table thead,
+    .proc-table tbody,
+    .proc-table tr,
+    .proc-table th,
+    .proc-table td {
+      display: block;
+    }
+
+    .proc-table thead {
+      display: none;
+    }
+
+    .proc-table tr {
+      border: var(--border-medium) solid var(--gray-border-strong);
+      border-radius: var(--radius-sm);
+      margin-block-end: var(--space-3);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .proc-table tbody th,
+    .proc-table tbody td {
+      border: 0;
+      border-block-end: var(--border-thin) solid var(--gray-border);
+    }
+
+    .proc-table tbody th {
+      background-color: var(--gray-surface);
+    }
+
+    .proc-table tbody td:last-child {
+      border-block-end: 0;
+    }
+
+    .proc-table tbody th::before {
+      content: var(--col-1-label) ": ";
+      font-weight: 800;
+      display: block;
+      margin-block-end: var(--space-1);
+    }
+
+    .proc-table tbody td::before {
+      content: var(--col-2-label) ": ";
+      font-weight: 800;
+      display: block;
+      margin-block-end: var(--space-1);
+    }
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+interface NavItem {
+  id: string;
+  name: string;
+  role?: string;
+}
+
+interface Props {
+  items: NavItem[];
+  label?: string;
+}
+
+const { items, label = 'Machine components' } = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav aria-label={label} class="component-nav no-print">
+    <p class="component-nav__label">Subsystems on this page:</p>
+    <ul class="component-nav__list">
+      {items.map((item) => (
+        <li>
+          <a href={`#${item.id}`} class="component-nav__link">
+            <span>{item.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .component-nav {
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    margin-block: var(--space-4);
+    background-color: var(--gray-surface);
+  }
+
+  .component-nav__label {
+    font-weight: 700;
+    margin-block: 0 var(--space-2);
+  }
+
+  .component-nav__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .component-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-min);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-thin) solid var(--blue);
+    border-radius: var(--radius-sm);
+    background-color: var(--white);
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .component-nav__link:hover {
+    background-color: var(--blue);
+    color: var(--white);
+    text-decoration: none;
+  }
+</style>

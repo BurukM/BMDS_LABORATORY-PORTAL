@@ -1,0 +1,78 @@
+---
+interface Props {
+  items: string[];
+  legend: string;
+  idPrefix?: string;
+}
+
+const { items, legend, idPrefix = 'check' } = Astro.props;
+---
+
+<fieldset class="checklist">
+  <legend class="checklist__legend">{legend}</legend>
+  <div class="checklist__items">
+    {items.map((item, idx) => {
+      const inputId = `${idPrefix}-${idx}`;
+      return (
+        <label class="checklist__item" for={inputId}>
+          <input class="checklist__input" type="checkbox" id={inputId} />
+          <span class="checklist__text">{item}</span>
+        </label>
+      );
+    })}
+  </div>
+</fieldset>
+
+<style>
+  .checklist {
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    margin-block: var(--space-4);
+    background-color: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .checklist__legend {
+    font-weight: 800;
+    padding-inline: var(--space-2);
+    color: var(--black);
+  }
+
+  .checklist__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .checklist__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-block-size: var(--touch-min);
+    padding: var(--space-3);
+    border: var(--border-thin) solid var(--gray-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--white);
+    cursor: pointer;
+  }
+
+  .checklist__item:has(.checklist__input:checked) {
+    border-color: var(--blue);
+    background-color: var(--gray-surface);
+  }
+
+  .checklist__input {
+    flex: 0 0 auto;
+    inline-size: 24px;
+    block-size: 24px;
+    margin: 0.1rem 0 0 0;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .checklist__text {
+    color: var(--black);
+    overflow-wrap: anywhere;
+  }
+</style>

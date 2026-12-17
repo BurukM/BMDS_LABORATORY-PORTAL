@@ -1,0 +1,232 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DeviceCard from '../components/DeviceCard.astro';
+import Callout from '../components/Callout.astro';
+import { PERMANENT_SLUGS, SITE_CONFIG } from '../config/site';
+import { validateAndPrepareDevice } from '../lib/validate-sop';
+
+const allDevices = await getCollection('devices');
+const orderIndex = new Map<string, number>(PERMANENT_SLUGS.map((s, i) => [s, i]));
+
+const devices = allDevices
+  .slice()
+  .sort((a, b) => (orderIndex.get(a.data.slug) ?? 99) - (orderIndex.get(b.data.slug) ?? 99))
+  .map((entry) => {
+    validateAndPrepareDevice(entry);
+    return { entry };
+  });
+
+const approvedCount = devices.filter(({ entry }) => entry.data.status === 'reviewed').length;
+---
+
+<BaseLayout
+  title="Equipment Manuals & SOPs"
+  description={`${SITE_CONFIG.labName} standard operating procedures, quick cards, and manuals.`}
+>
+  <section class="portal-hero" aria-labelledby="portal-heading">
+    <div class="portal-hero__badge-row">
+      <span class="portal-badge">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        <span>NOTE: LABORATORY PORTAL</span>
+      </span>
+    </div>
+    <h1 id="portal-heading">{SITE_CONFIG.labName} — Equipment Manuals</h1>
+    <p class="portal-hero__lead">
+      Select a workstation below to access its Standard Operating Procedure (SOP), mandatory safety
+      prohibitions, startup/shutdown sequence, troubleshooting table, manuals, and printable A4
+      quick card.
+    </p>
+    <dl class="portal-stats">
+      <div class="portal-stats__item">
+        <dt>Workstations</dt>
+        <dd>{devices.length}</dd>
+      </div>
+      <div class="portal-stats__item">
+        <dt>Approved SOPs</dt>
+        <dd>{approvedCount}</dd>
+      </div>
+      <div class="portal-stats__item">
+        <dt>Lab Supervisor</dt>
+        <dd class="portal-stats__contact">{SITE_CONFIG.supervisor}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="devices-heading">
+    <h2 id="devices-heading">Equipment Workstations</h2>
+    <div class="device-grid">
+      {devices.map(({ entry }) => (
+        <DeviceCard
+          title={entry.data.title}
+          slug={entry.data.slug}
+          status={entry.data.status}
+          components={entry.data.components}
+          manuals={entry.data.manuals}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="lab-info-heading" class="studio-info">
+    <h2 id="lab-info-heading">Laboratory Rules &amp; Contacts</h2>
+    <div class="studio-info__grid">
+      <div class="studio-info__rules">
+        <Callout variant="note" heading="General lab rules">
+          <ul class="lab-rules">
+            {SITE_CONFIG.generalLabRules.map((rule) => (
+              <li>{rule}</li>
+            ))}
+          </ul>
+        </Callout>
+      </div>
+
+      <aside class="lab-contacts" aria-label="Supervisor and emergency contact">
+        <h3 class="lab-contacts__heading">Supervisor &amp; Emergency Contact</h3>
+        <dl class="lab-contacts__list">
+          <div class="lab-contacts__item">
+            <dt>Laboratory supervisor</dt>
+            <dd>{SITE_CONFIG.supervisor}</dd>
+          </div>
+          <div class="lab-contacts__item">
+            <dt>Emergency contact</dt>
+            <dd>{SITE_CONFIG.emergencyContact}</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .portal-hero {
+    padding: var(--space-5);
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-inline-start: 5px solid var(--blue);
+    border-radius: var(--radius);
+    background-color: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .portal-hero__badge-row {
+    margin-block-end: var(--space-3);
+  }
+
+  .portal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.2rem 0.6rem;
+    border: var(--border-medium) solid var(--black);
+    border-radius: var(--radius-sm);
+    background-color: var(--white);
+    color: var(--black);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .portal-hero__lead {
+    max-inline-size: 65ch;
+    margin-block-end: var(--space-4);
+  }
+
+  .portal-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .portal-stats__item {
+    padding: var(--space-3);
+    border: var(--border-thin) solid var(--gray-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--gray-surface);
+  }
+
+  .portal-stats__item dt {
+    font-weight: 700;
+  }
+
+  .portal-stats__item dd {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portal-stats__item dd.portal-stats__contact {
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: var(--space-4);
+    margin-block: var(--space-4);
+  }
+
+  .studio-info__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+    margin-block-start: var(--space-4);
+  }
+
+  .studio-info__rules :global(.callout) {
+    margin-block: 0;
+  }
+
+  .lab-rules {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+  }
+
+  .lab-rules li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  .lab-contacts {
+    padding: var(--space-4);
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-radius: var(--radius);
+    background-color: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .lab-contacts__heading {
+    margin-block: 0 var(--space-3);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--border-thin) solid var(--gray-border);
+  }
+
+  .lab-contacts__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .lab-contacts__item {
+    padding: var(--space-3);
+    border: var(--border-thin) solid var(--gray-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--gray-surface);
+  }
+
+  .lab-contacts__item dt {
+    font-weight: 700;
+  }
+
+  .lab-contacts__item dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+</style>

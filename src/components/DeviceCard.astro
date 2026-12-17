@@ -1,0 +1,192 @@
+---
+interface ComponentItem {
+  name: string;
+  role: string;
+}
+
+interface ManualItem {
+  title: string;
+  file: string;
+  note: string;
+}
+
+interface Props {
+  title: string;
+  slug: string;
+  status: 'draft' | 'reviewed';
+  todoCount?: number;
+  components?: ComponentItem[];
+  manuals?: ManualItem[];
+}
+
+const { title, slug, status, components = [], manuals = [] } = Astro.props;
+---
+
+<article class="device-card">
+  <div class="device-card__header">
+    <div class="device-card__meta-row">
+      <span class={`device-card__badge ${status === 'draft' ? 'device-card__badge--note' : 'device-card__badge--required'}`}>
+        {status === 'draft' ? (
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        ) : (
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="9 12 11.5 14.5 16 9.5" />
+          </svg>
+        )}
+        <span>{status === 'draft' ? 'NOTE: DRAFT' : 'REQUIRED: APPROVED'}</span>
+      </span>
+      <code class="device-card__slug">/{slug}</code>
+    </div>
+
+    <h3 class="device-card__title">
+      <a href={`/${slug}`} class="device-card__title-link">{title}</a>
+    </h3>
+  </div>
+
+  <div class="device-card__body">
+    {components.length > 0 ? (
+      <>
+        <p class="device-card__sublabel">Included subsystems</p>
+        <ul class="device-card__components" aria-label={`Components for ${title}`}>
+          {components.map((c) => (
+            <li>
+              <strong>{c.name}</strong> — {c.role}
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <>
+        <p class="device-card__sublabel">Workstation documentation</p>
+        <ul class="device-card__components">
+          <li>
+            <strong>Configuration</strong> — Single-unit workstation
+          </li>
+          {manuals.length > 0 && (
+            <li>
+              <strong>Reference manual</strong> — {manuals.map((m) => m.title).join(', ')}
+            </li>
+          )}
+          <li>
+            <strong>Included</strong> — Full SOP, safety rules &amp; A4 quick card
+          </li>
+        </ul>
+      </>
+    )}
+  </div>
+
+  <div class="device-card__footer">
+    <div class="device-card__actions">
+      <a href={`/${slug}`} class="btn">Open SOP</a>
+      <a href={`/${slug}/card`} class="btn btn--secondary">Quick Card (A4)</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .device-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-block-start: 4px solid var(--blue);
+    border-radius: var(--radius);
+    background-color: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .device-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .device-card__meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .device-card__slug {
+    font-weight: 600;
+  }
+
+  .device-card__title {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+
+  .device-card__title-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-min);
+    color: var(--black);
+    text-decoration: none;
+  }
+
+  .device-card__title-link:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  .device-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+    font-size: var(--text-base);
+    line-height: 1.2;
+  }
+
+  .device-card__badge--note {
+    border: var(--border-medium) solid var(--black);
+    color: var(--black);
+    background-color: var(--white);
+  }
+
+  .device-card__badge--required {
+    background-color: var(--blue);
+    color: var(--white);
+  }
+
+  .device-card__body {
+    padding-block: var(--space-3);
+    border-block-start: var(--border-thin) solid var(--gray-border);
+  }
+
+  .device-card__sublabel {
+    margin: 0 0 var(--space-1);
+    font-weight: 700;
+  }
+
+  .device-card__components {
+    margin: 0;
+    padding-inline-start: var(--space-4);
+  }
+
+  .device-card__components li + li {
+    margin-block-start: var(--space-1);
+  }
+
+  .device-card__footer {
+    margin-block-start: auto;
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-thin) solid var(--gray-border);
+  }
+
+  .device-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

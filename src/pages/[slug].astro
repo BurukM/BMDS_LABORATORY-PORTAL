@@ -1,0 +1,435 @@
+---
+import { getCollection } from 'astro:content';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BackToHome from '../components/BackToHome.astro';
+import Callout from '../components/Callout.astro';
+import StatusBanner from '../components/StatusBanner.astro';
+import ComponentNav from '../components/ComponentNav.astro';
+import VideoCard from '../components/VideoCard.astro';
+import {
+  enhanceMarkdownTables,
+  normalizeManualHref,
+  validateAndPrepareDevice,
+} from '../lib/validate-sop';
+
+export async function getStaticPaths() {
+  const devices = await getCollection('devices');
+  return devices.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const parsed = validateAndPrepareDevice(entry);
+
+const mdProcessor = await createMarkdownProcessor();
+const preManualResult = await mdProcessor.render(parsed.preManualMarkdown);
+const logbookResult = await mdProcessor.render(parsed.logbookMarkdown);
+const preManualHtml = enhanceMarkdownTables(preManualResult.code);
+const logbookHtml = enhanceMarkdownTables(logbookResult.code);
+
+const reviewedVideos = data.videos.filter((v) => v.reviewed === true);
+const isTodo = (value: string) => /\[TODO[^\]]*\]/i.test(value);
+
+const sectionLinks = [
+  { href: '#never-do-heading', label: '2. Never do' },
+  { href: '#3-about-the-machine', label: '3. About' },
+  { href: '#4-before-you-start', label: '4. Before you start' },
+  { href: '#5-materials', label: '5. Materials' },
+  { href: '#6-startup-and-shutdown-order', label: '6. Startup & shutdown' },
+  { href: '#7-operating-procedure', label: '7. Procedure' },
+  { href: '#8-if-something-goes-wrong', label: '8. Emergencies' },
+  { href: '#9-maintenance-and-periodic-checks', label: '9. Maintenance' },
+  { href: '#manuals-heading', label: '10. Manuals' },
+  { href: '#videos-heading', label: '11. Videos' },
+  { href: '#12-logbook-information', label: '12. Logbook' },
+];
+---
+
+<BaseLayout title={data.title} description={`Standard Operating Procedure for ${data.title}`}>
+  <article class="sop-page">
+    <div class="sop-topbar no-print">
+      <BackToHome />
+      <a href={`/${data.slug}/card`} class="btn btn--secondary">
+        Print Quick Card (A4)
+      </a>
+    </div>
+
+    <header class="sop-header">
+      <div class="sop-header__eyebrow">
+        <code>/{data.slug}</code>
+        <span>Standard Operating Procedure</span>
+      </div>
+      <h1>{data.title}</h1>
+
+      <StatusBanner status={data.status} todoCount={parsed.todoCount} />
+
+      <dl class="sop-meta">
+        <div class="sop-meta__item">
+          <dt>Revision</dt>
+          <dd>{data.revision}</dd>
+        </div>
+        <div class="sop-meta__item">
+          <dt>Effective date</dt>
+          <dd>{data.effectiveDate}</dd>
+        </div>
+        <div class="sop-meta__item">
+          <dt>Supervisor</dt>
+          <dd>{data.supervisor}</dd>
+        </div>
+        <div class="sop-meta__item">
+          <dt>Emergency contact</dt>
+          <dd>{data.emergencyContact}</dd>
+        </div>
+      </dl>
+
+      {data.components.length > 0 && (
+        <section aria-labelledby="components-heading" class="sop-components">
+          <h2 id="components-heading" class="sop-components__heading">Included equipment</h2>
+          <ul class="sop-components__list">
+            {data.components.map((comp) => (
+              <li>
+                <strong>{comp.name}</strong> — {comp.role}
+              </li>
+            ))}
+          </ul>
+          <ComponentNav items={parsed.componentAnchors} />
+        </section>
+      )}
+    </header>
+
+    <section aria-labelledby="never-do-heading" class="sop-never-do">
+      <h2 id="never-do-heading" class="visually-hidden">2. Never do</h2>
+      <Callout variant="danger" heading="2. Never do">
+        <ul class="never-do-list">
+          {data.neverDo.map((rule) => (
+            <li>{rule}</li>
+          ))}
+        </ul>
+      </Callout>
+    </section>
+
+    <nav aria-label="SOP sections" class="sop-toc no-print">
+      <p class="sop-toc__label">Section contents</p>
+      <ul class="sop-toc__list">
+        {sectionLinks.map((sec) => (
+          <li>
+            <a href={sec.href} class="sop-toc__link">{sec.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="sop-markdown" set:html={preManualHtml} />
+
+    <section aria-labelledby="manuals-heading" class="sop-section">
+      <h2 id="manuals-heading">10. Manuals and documents</h2>
+      {data.manuals.length === 0 ? (
+        <p>[TODO: confirm from manual]</p>
+      ) : (
+        <ul class="manual-list">
+          {data.manuals.map((manual) => (
+            <li class="manual-list__item">
+              <div class="manual-list__title">
+                {isTodo(manual.file) ? (
+                  <span>{manual.title} — <strong>{manual.file}</strong></span>
+                ) : (
+                  <a href={normalizeManualHref(manual.file)} class="manual-list__link">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    <span>{manual.title} (PDF)</span>
+                  </a>
+                )}
+              </div>
+              <p class="manual-list__note">{manual.note}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section aria-labelledby="videos-heading" class="sop-section">
+      <h2 id="videos-heading">11. Videos</h2>
+      {reviewedVideos.length === 0 ? (
+        <p>No reviewed videos are currently listed for this equipment.</p>
+      ) : (
+        <div class="video-list">
+          {reviewedVideos.map((video) => (
+            <VideoCard
+              youtubeId={video.youtubeId}
+              title={video.title}
+              whyItHelps={video.whyItHelps}
+              component={video.component}
+              reviewedBy={video.reviewedBy}
+            />
+          ))}
+        </div>
+      )}
+      <Callout variant="note" heading="Training notice">
+        <p>
+          Videos supplement the SOP and do not replace hands-on training and authorization. If a
+          video disagrees with the SOP, follow the SOP.
+        </p>
+      </Callout>
+    </section>
+
+    <div class="sop-markdown" set:html={logbookHtml} />
+  </article>
+</BaseLayout>
+
+<style>
+  .sop-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    margin-block-end: var(--space-4);
+  }
+
+  .sop-header {
+    padding: var(--space-5);
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-block-start: 4px solid var(--blue);
+    border-radius: var(--radius);
+    background-color: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+
+  .sop-header__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+    font-weight: 700;
+  }
+
+  .sop-header h1 {
+    margin-block-end: 0;
+  }
+
+  .sop-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    gap: var(--space-3);
+    margin-block: var(--space-4) 0;
+  }
+
+  .sop-meta__item {
+    margin: 0;
+    padding: var(--space-3);
+    border: var(--border-thin) solid var(--gray-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--gray-surface);
+  }
+
+  .sop-meta__item dt {
+    font-weight: 700;
+    margin-block-end: var(--space-1);
+  }
+
+  .sop-meta__item dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .sop-components {
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-thin) solid var(--gray-border);
+  }
+
+  .sop-components__heading {
+    margin-block-start: 0;
+    font-size: var(--text-lg);
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  .sop-components__list {
+    margin-block-end: var(--space-3);
+  }
+
+  .sop-components :global(.component-nav) {
+    margin-block-end: 0;
+  }
+
+  .never-do-list {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+  }
+
+  .never-do-list li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  .sop-toc {
+    border: var(--border-thin) solid var(--gray-border);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    margin-block: var(--space-4);
+    background-color: var(--gray-surface);
+  }
+
+  .sop-toc__label {
+    font-weight: 800;
+    margin-block: 0 var(--space-2);
+  }
+
+  .sop-toc__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .sop-toc__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-min);
+    padding: 0.35rem 0.7rem;
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--white);
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .sop-toc__link:hover {
+    border-color: var(--blue);
+    text-decoration: underline;
+  }
+
+  .manual-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .manual-list__item {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-thin) solid var(--gray-border-strong);
+    border-inline-start: 4px solid var(--blue);
+    border-radius: var(--radius-sm);
+    background-color: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .manual-list__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--touch-min);
+    font-weight: 700;
+  }
+
+  .manual-list__note {
+    margin-block: var(--space-1) 0;
+  }
+
+  .sop-markdown :global(.md-table-wrap) {
+    container-type: inline-size;
+    inline-size: 100%;
+    margin-block: var(--space-4);
+  }
+
+  .sop-markdown :global(table) {
+    inline-size: 100%;
+    border-collapse: collapse;
+    background-color: var(--white);
+  }
+
+  .sop-markdown :global(th),
+  .sop-markdown :global(td) {
+    border: var(--border-thin) solid var(--gray-border-strong);
+    padding: var(--space-3);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .sop-markdown :global(thead th) {
+    background-color: var(--gray-surface);
+    border-block-end: var(--border-medium) solid var(--black);
+    font-weight: 800;
+  }
+
+  .sop-markdown :global(ul),
+  .sop-markdown :global(ol) {
+    padding-inline-start: var(--space-5);
+  }
+
+  .sop-markdown :global(ol) {
+    border-inline-start: 3px solid var(--blue);
+    padding-inline-start: var(--space-6);
+  }
+
+  .sop-markdown :global(li + li) {
+    margin-block-start: var(--space-2);
+  }
+
+  .sop-markdown :global(blockquote) {
+    margin-inline: 0;
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-thin) solid var(--black);
+    border-inline-start-width: 5px;
+    border-radius: var(--radius-sm);
+    background-color: var(--gray-surface);
+  }
+
+  @container (width < 34rem) {
+    .sop-markdown :global(table),
+    .sop-markdown :global(thead),
+    .sop-markdown :global(tbody),
+    .sop-markdown :global(tr),
+    .sop-markdown :global(th),
+    .sop-markdown :global(td) {
+      display: block;
+    }
+
+    .sop-markdown :global(thead) {
+      display: none;
+    }
+
+    .sop-markdown :global(tr) {
+      border: var(--border-medium) solid var(--gray-border-strong);
+      border-radius: var(--radius-sm);
+      margin-block-end: var(--space-3);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sop-markdown :global(td) {
+      border: 0;
+      border-block-end: var(--border-thin) solid var(--gray-border);
+    }
+
+    .sop-markdown :global(td:first-child) {
+      background-color: var(--gray-surface);
+      font-weight: 700;
+    }
+
+    .sop-markdown :global(td:last-child) {
+      border-block-end: 0;
+    }
+
+    .sop-markdown :global(td[data-label]:not([data-label=""])::before) {
+      content: attr(data-label) ": ";
+      font-weight: 800;
+      display: block;
+      margin-block-end: var(--space-1);
+    }
+  }
+</style>
